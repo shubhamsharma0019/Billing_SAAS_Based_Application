@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Add New Client</title>
+</head>
+<body>
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gradient-to-b from-blue-900 to-blue-800 text-white flex-shrink-0">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold mb-8">Billing Dashboard</h1>
+                <nav>
+                    <ul class="space-y-2">
+                        <li><a href="dashboard.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i class="fas fa-home w-6"></i><span class="ml-3">Dashboard</span></a></li>
+                        <li><a href="Client.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 active"><i class="fas fa-users w-6"></i><span class="ml-3">Clients</span></a></li>
+                        <li><a href="Quotation.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i class="fas fa-file-invoice w-6"></i><span class="ml-3">Quotation</span></a></li>
+                        <li><a href="Invoice.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i class="fas fa-receipt w-6"></i><span class="ml-3">Invoices</span></a></li>
+                        <li><a href="Payment.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i class="fas fa-credit-card w-6"></i><span class="ml-3">Payments</span></a></li>
+                        <li><a href="Report.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i class="fas fa-chart-line w-6"></i><span class="ml-3">Reports</span></a></li>
+                        <li><a href="Setting.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i class="fas fa-cog w-6"></i><span class="ml-3">Settings</span></a></li>
+                        <li class="pt-4 border-t border-blue-700"><a href="index.html" class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-red-600"><i class="fas fa-sign-out-alt w-6"></i><span class="ml-3">Logout</span></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Add New Client</h2>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+                <div class="bg-white rounded-2xl shadow-md p-8 max-w-4xl mx-auto">
+                    <form id="addClientForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Client Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Client Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="clientName" required 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Company Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                                <input type="text" id="companyName" 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Email <span class="text-red-500">*</span>
+                                </label>
+                                <input type="email" id="email" required 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Phone -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                                <input type="tel" id="phone" 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+
+                            <!-- GST Number -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">GST Number</label>
+                                <input type="text" id="gstNumber" 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <textarea id="address" rows="3" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex gap-4 justify-end pt-4">
+                            <button type="button" onclick="window.location.href='Client.html'" 
+                                class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                                Cancel
+                            </button>
+                            <button type="submit" id="submitBtn"
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                                <span id="submitText">Create Client</span>
+                                <svg id="submitSpinner" class="hidden w-5 h-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('addClientForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const submitSpinner = document.getElementById('submitSpinner');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Session expired. Please login again.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Gather form data
+            const clientData = {
+                client_name: document.getElementById('clientName').value.trim(),
+                company_name: document.getElementById('companyName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                gst_number: document.getElementById('gstNumber').value.trim()
+            };
+
+            // Show loading
+            submitBtn.disabled = true;
+            submitText.classList.add('hidden');
+            submitSpinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/clients', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(clientData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Client created successfully!\nClient ID: ' + result.client.client_id);
+                    window.location.href = 'Client.html';
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to create client'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error. Please check your connection.');
+            } finally {
+                submitBtn.disabled = false;
+                submitText.classList.remove('hidden');
+                submitSpinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

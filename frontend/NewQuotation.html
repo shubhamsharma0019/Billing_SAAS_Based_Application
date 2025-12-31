@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>New Quotation</title>
+</head>
+
+<body>
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gradient-to-b from-blue-900 to-blue-800 text-white flex-shrink-0">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold mb-8">Billing Dashboard</h1>
+                <nav>
+                    <ul class="space-y-2">
+                        <li><a href="dashboard.html" class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i
+                                    class="fas fa-home w-6"></i><span class="ml-3">Dashboard</span></a></li>
+                        <li><a href="Client.html" class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i
+                                    class="fas fa-users w-6"></i><span class="ml-3">Clients</span></a></li>
+                        <li><a href="Quotation.html"
+                                class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 active"><i
+                                    class="fas fa-file-invoice w-6"></i><span class="ml-3">Quotation</span></a></li>
+                        <li><a href="Invoice.html" class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i
+                                    class="fas fa-receipt w-6"></i><span class="ml-3">Invoices</span></a></li>
+                        <li><a href="Payment.html" class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i
+                                    class="fas fa-credit-card w-6"></i><span class="ml-3">Payments</span></a></li>
+                        <li><a href="Report.html" class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i
+                                    class="fas fa-chart-line w-6"></i><span class="ml-3">Reports</span></a></li>
+                        <li><a href="Setting.html" class="flex items-center px-4 py-3 rounded-lg hover:bg-blue-700"><i
+                                    class="fas fa-cog w-6"></i><span class="ml-3">Settings</span></a></li>
+                        <li class="pt-4 border-t border-blue-700"><a href="index.html"
+                                class="flex items-center px-4 py-3 rounded-lg hover:bg-red-600"><i
+                                    class="fas fa-sign-out-alt w-6"></i><span class="ml-3">Logout</span></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm">
+                <div class="px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Create New Quotation</h2>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+                <div class="mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-6">
+
+                    <!-- Quotation Details -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Quotation Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Client *</label>
+                                <select id="clientSelect" class="w-full p-3 border rounded-lg">
+                                    <option value="">Select Client</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Project Name</label>
+                                <input type="text" id="projectName" class="w-full p-3 border rounded-lg"
+                                    placeholder="Optional">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Quotation Date *</label>
+                                <input type="date" id="quotationDate" class="w-full p-3 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Expiry Date</label>
+                                <input type="date" id="expiryDate" class="w-full p-3 border rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quotation Items -->
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Quotation Items</h3>
+                            <button id="addItemBtn"
+                                class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">+ Add
+                                Item</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full border">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="p-2 border">Service/Milestone</th>
+                                        <th class="p-2 border">Description</th>
+                                        <th class="p-2 border w-24">Hours</th>
+                                        <th class="p-2 border w-32">Rate </th>
+                                        <th class="p-2 border w-32">Amount </th>
+                                        <th class="p-2 border w-20">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsTable">
+                                    <tr>
+                                        <td class="p-2 border"><input type="text"
+                                                class="w-full p-2 border rounded item-name" placeholder="Service name">
+                                        </td>
+                                        <td class="p-2 border"><input type="text"
+                                                class="w-full p-2 border rounded item-desc" placeholder="Description">
+                                        </td>
+                                        <td class="p-2 border"><input type="number"
+                                                class="w-full p-2 border rounded item-hours" value="1"></td>
+                                        <td class="p-2 border"><input type="number"
+                                                class="w-full p-2 border rounded item-rate" value="0"></td>
+                                        <td class="p-2 border"><input type="number"
+                                                class="w-full p-2 border rounded item-amount" value="0" readonly></td>
+                                        <td class="p-2 border text-center"><button
+                                                class="text-red-500 hover:text-red-700 remove-item"><i
+                                                    class="fas fa-trash"></i></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Totals -->
+                    <div class="border-t pt-4">
+                        <div class="max-w-sm ml-auto space-y-3">
+                            <div class="flex justify-between"><span>Subtotal:</span><span
+                                    id="subtotalDisplay">0.00</span></div>
+                            <div class="flex justify-between items-center">
+                                <span>Tax (%):</span>
+                                <input type="number" id="taxPercent" value="0"
+                                    class="w-24 p-2 border rounded text-right">
+                            </div>
+                            <div class="flex justify-between"><span>Tax Amount:</span><span id="taxDisplay">0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Discount:</span>
+                                <input type="number" id="discount" value="0" class="w-24 p-2 border rounded text-right">
+                            </div>
+                            <div class="flex justify-between font-bold text-lg border-t pt-2"><span>Total:</span><span
+                                    id="totalDisplay">0.00</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Terms & Conditions</label>
+                        <textarea id="notes" class="w-full p-3 border rounded-lg" rows="3"
+                            placeholder="Payment terms, validity, conditions..."></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4">
+                        <button id="saveQuotationBtn"
+                            class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">Save
+                            Quotation</button>
+                        <button onclick="window.location.href='Quotation.html'"
+                            class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600">Cancel</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let clients = [];
+        let subtotal = 0, tax = 0, discount = 0, total = 0;
+
+        // Load clients
+        async function loadClients() {
+            function getAuthToken() {
+                return localStorage.getItem('token');
+            }
+            try {
+                const res = await fetch('http://localhost:5000/api/clients', {
+                    headers: { "Content-Type": "application/json", 'Authorization': `Bearer ${getAuthToken()}` },
+                });
+                clients = await res.json();
+                const select = document.getElementById('clientSelect');
+                clients.forEach(c => {
+                    select.innerHTML += `<option value="${c.id}">${c.client_name} - ${c.company_name || ''}</option>`;
+                });
+            } catch (err) {
+                console.error('Error loading clients:', err);
+            }
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            subtotal = 0;
+            document.querySelectorAll('#itemsTable tr').forEach(row => {
+                const hours = parseFloat(row.querySelector('.item-hours')?.value || 0);
+                const rate = parseFloat(row.querySelector('.item-rate')?.value || 0);
+                const amount = hours * rate;
+                if (row.querySelector('.item-amount')) {
+                    row.querySelector('.item-amount').value = amount.toFixed(2);
+                }
+                subtotal += amount;
+            });
+
+            const taxPercent = parseFloat(document.getElementById('taxPercent').value || 0);
+            tax = (subtotal * taxPercent) / 100;
+            discount = parseFloat(document.getElementById('discount').value || 0);
+            total = subtotal + tax - discount;
+
+            document.getElementById('subtotalDisplay').textContent = `${subtotal.toFixed(2)}`;
+            document.getElementById('taxDisplay').textContent = `${tax.toFixed(2)}`;
+            document.getElementById('totalDisplay').textContent = `${total.toFixed(2)}`;
+        }
+
+        // Add item row
+        document.getElementById('addItemBtn').addEventListener('click', () => {
+            const table = document.getElementById('itemsTable');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="p-2 border"><input type="text" class="w-full p-2 border rounded item-name" placeholder="Service name"></td>
+                <td class="p-2 border"><input type="text" class="w-full p-2 border rounded item-desc" placeholder="Description"></td>
+                <td class="p-2 border"><input type="number" class="w-full p-2 border rounded item-hours" value="1"></td>
+                <td class="p-2 border"><input type="number" class="w-full p-2 border rounded item-rate" value="0"></td>
+                <td class="p-2 border"><input type="number" class="w-full p-2 border rounded item-amount" value="0" readonly></td>
+                <td class="p-2 border text-center"><button class="text-red-500 hover:text-red-700 remove-item"><i class="fas fa-trash"></i></button></td>
+            `;
+            table.appendChild(row);
+            attachItemListeners();
+        });
+
+        // Remove item
+        function attachItemListeners() {
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.onclick = (e) => {
+                    if (document.querySelectorAll('#itemsTable tr').length > 1) {
+                        e.target.closest('tr').remove();
+                        calculateTotals();
+                    }
+                };
+            });
+            document.querySelectorAll('.item-hours, .item-rate').forEach(inp => {
+                inp.oninput = calculateTotals;
+            });
+        }
+
+        document.getElementById('taxPercent').oninput = calculateTotals;
+        document.getElementById('discount').oninput = calculateTotals;
+
+        // Save quotation
+        document.getElementById('saveQuotationBtn').addEventListener('click', async () => {
+            const clientId = document.getElementById('clientSelect').value;
+            const quotationDate = document.getElementById('quotationDate').value;
+            const expiryDate = document.getElementById('expiryDate').value;
+            const notesText = document.getElementById('notes').value;
+
+            if (!clientId || !quotationDate) {
+                alert('Please select client and quotation date');
+                return;
+            }
+
+            const items = [];
+            document.querySelectorAll('#itemsTable tr').forEach(row => {
+                const name = row.querySelector('.item-name')?.value;
+                const desc = row.querySelector('.item-desc')?.value;
+                const hours = parseFloat(row.querySelector('.item-hours')?.value || 0);
+                const rate = parseFloat(row.querySelector('.item-rate')?.value || 0);
+                const amount = hours * rate;
+                if (name && amount > 0) {
+                    items.push({ service_name: name, description: desc, hours, rate, amount });
+                }
+            });
+
+            if (items.length === 0) {
+                alert('Please add at least one item');
+                return;
+            }
+
+            try {
+                function getAuthToken() {
+                    return localStorage.getItem('token');
+                }
+                const res = await fetch('http://localhost:5000/api/quotations', {
+                    method: 'POST',
+                    headers: { "Content-Type": "application/json", 'Authorization': `Bearer ${getAuthToken()}` },
+                    body: JSON.stringify({
+                        client_id: clientId,
+                        project_name: document.getElementById('projectName').value || null,
+                        quotation_date: quotationDate,
+                        expiry_date: expiryDate || null,
+                        items,                 // ✅ send actual items array
+                        tax_percent: document.getElementById('taxPercent').value || 0,
+                        discount,
+                        notes: notesText
+                    })
+
+
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    alert('Quotation created successfully!');
+                    window.location.href = 'Quotation.html';
+                } else {
+                    alert(data.message || 'Failed to create quotation');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Server error. Please try again.');
+            }
+        });
+
+        // Initialize
+        loadClients();
+        attachItemListeners();
+        document.getElementById('quotationDate').valueAsDate = new Date();
+    </script>
+</body>
+
+</html>

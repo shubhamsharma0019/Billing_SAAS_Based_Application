@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Invoices</title>
+</head>
+
+<body>
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="w-64 bg-gradient-to-b from-blue-900 to-blue-800 text-white flex-shrink-0 transition-all duration-300">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold mb-8">Billing Dashboard</h1>
+                <nav id="navMenu">
+                    <ul class="space-y-2">
+                        <li><a href="dashboard.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-home w-6"></i><span class="ml-3">Dashboard</span></a></li>
+                        <li><a href="Client.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-users w-6"></i><span class="ml-3">Clients</span></a></li>
+                        <li><a href="Quotation.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-file-invoice w-6"></i><span class="ml-3">Quotation</span></a></li>
+                        <li><a href="Invoice.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors active">
+                                <i class="fas fa-receipt w-6"></i><span class="ml-3">Invoices</span></a></li>
+                        <li><a href="Payment.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-credit-card w-6"></i><span class="ml-3">Payments</span></a></li>
+                        <li><a href="Report.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-chart-line w-6"></i><span class="ml-3">Reports</span></a></li>
+                        <li><a href="Setting.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-cog w-6"></i><span class="ml-3">Settings</span></a></li>
+                        <li class="pt-4 border-t border-blue-700"><a href="index.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-red-600 transition-colors">
+                                <i class="fas fa-sign-out-alt w-6"></i><span class="ml-3">Logout</span></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Invoices</h2>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+
+                <!-- Search & Create -->
+                <div class="bg-white p-5 rounded-xl shadow flex items-center gap-4 mb-8">
+                    <input type="text" id="searchInput" placeholder="Search by client name..."
+                        class="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+                    <button id="searchBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                        Search
+                    </button>
+                    <button id="resetBtn" class="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500">
+                        Reset
+                    </button>
+                    <button id="create-invoice-btn"
+                        class="bg-green-500 text-white px-6 py-3 rounded-lg ml-auto hover:bg-green-600">+ Create
+                        Invoice</button>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white rounded-2xl shadow-md p-4 overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3 text-left">#</th>
+                                <th class="p-3 text-left">Invoice No.</th>
+                                <th class="p-3 text-left">Client</th>
+                                <th class="p-3 text-left">Date</th>
+                                <th class="p-3 text-left">Due Date</th>
+                                <th class="p-3 text-left">Amount</th>
+                                <th class="p-3 text-left">Paid</th>
+                                <th class="p-3 text-left">Balance</th>
+                                <th class="p-3 text-left">Status</th>
+                                <th class="p-3 text-left">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceTableBody">
+                            <tr>
+                                <td colspan="10" class="text-center p-4 text-gray-500">Loading invoices...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const invoiceTableBody = document.getElementById('invoiceTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const createBtn = document.getElementById('create-invoice-btn');
+
+        let allInvoices = [];
+
+        // Fetch invoices
+        async function fetchInvoices() {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                alert("Session expired. Please login again.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                const response = await fetch("http://localhost:5000/api/invoices", {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                // 🔴 HANDLE AUTH ERROR
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        alert("Session expired. Please login again.");
+                        localStorage.removeItem("token");
+                        window.location.href = "index.html";
+                        return;
+                    }
+                    throw new Error("Failed to fetch invoices");
+                }
+
+                const data = await response.json();
+
+                // 🔴 SAFETY CHECK
+                if (!Array.isArray(data)) {
+                    throw new Error("Invalid invoice data");
+                }
+
+                allInvoices = data;
+                renderInvoices(allInvoices);
+
+            } catch (err) {
+                console.error(err);
+                invoiceTableBody.innerHTML = `
+            <tr>
+                <td colspan="10" class="text-center p-4 text-red-500">
+                    Error loading invoices
+                </td>
+            </tr>
+        `;
+            }
+        }
+
+
+        // Render table
+        function renderInvoices(invoices) {
+            invoiceTableBody.innerHTML = '';
+            if (!invoices.length) {
+                invoiceTableBody.innerHTML = '<tr><td colspan="10" class="text-center p-4 text-gray-500">No invoices found</td></tr>';
+                return;
+            }
+
+            invoices.forEach((invoice, index) => {
+                const status = (invoice.status || '').toLowerCase();
+                const statusColor =
+                    status === 'paid' ? 'text-green-600' :
+                        status === 'partially paid' ? 'text-yellow-600' :
+                            'text-red-600';
+                const displayStatus =
+                    status === 'paid' ? 'Paid' :
+                        status === 'partially paid' ? 'Partially Paid' :
+                            'Pending';
+
+                const row = `
+<tr class="border-b hover:bg-gray-50">
+    <td class="p-3">${index + 1}</td>
+    <td class="p-3 font-semibold">${invoice.invoice_number}</td>
+    <td class="p-3">${invoice.client_name || invoice.company_name || '---'}</td>
+    <td class="p-3">${new Date(invoice.invoice_date).toLocaleDateString()}</td>
+    <td class="p-3">${invoice.due_date ? new Date(invoice.due_date).toLocaleDateString() : '---'}</td>
+   <td class="p-3">${parseFloat(invoice.total_amount || 0).toFixed(2)}</td>
+<td class="p-3">${parseFloat(invoice.paid_amount || 0).toFixed(2)}</td>
+<td class="p-3">${parseFloat(invoice.balance_amount || 0).toFixed(2)}</td>
+
+    <td class="p-3"><span class="${statusColor} font-semibold">${displayStatus}</span></td>
+    <td class="p-3">
+        <div class="flex gap-2">
+            <button onclick="viewInvoice('${invoice.id}')"
+                class="bg-blue-500 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-600">view</button>
+            <button onclick="editInvoice('${invoice.id}')"
+                class="bg-yellow-500 text-white px-3 py-1 rounded-md text-sm hover:bg-yellow-600">Edit</button>
+            <button onclick="deleteInvoice('${invoice.id}')"
+                class="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600">Delete</button>
+        </div>
+    </td>
+</tr>`;
+                invoiceTableBody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        // Search
+        searchBtn.addEventListener('click', () => {
+            const value = searchInput.value.trim().toLowerCase();
+            const filtered = allInvoices.filter(inv =>
+                (inv.client_name || '').toLowerCase().includes(value) ||
+                (inv.company_name || '').toLowerCase().includes(value)
+            );
+            renderInvoices(filtered);
+        });
+
+        resetBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            renderInvoices(allInvoices);
+        });
+
+        searchInput.addEventListener('keyup', e => {
+            if (e.key === 'Enter') searchBtn.click();
+        });
+
+        // Actions
+        function viewInvoice(id) { localStorage.setItem('viewInvoiceId', id); window.location.href = 'ViewInvoice.html'; }
+        function editInvoice(id) { localStorage.setItem('editInvoiceId', id); window.location.href = 'EditInvoice.html'; }
+        async function deleteInvoice(id) {
+            if (!confirm('Are you sure?')) return;
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`http://localhost:5000/api/invoices/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) { alert('Deleted'); fetchInvoices(); }
+                else { alert('Delete failed'); }
+            } catch { alert('Error'); }
+        }
+
+        createBtn.addEventListener('click', () => window.location.href = 'NewInvoice.html');
+
+        // Initial fetch
+        fetchInvoices();
+    </script>
+</body>
+
+</html>

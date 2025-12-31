@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+
+        <!-- ================= SIDEBAR (COPIED FROM Payment.html) ================= -->
+        <aside id="sidebar"
+            class="w-64 bg-gradient-to-b from-blue-900 to-blue-800 text-white flex-shrink-0 transition-all duration-300">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold mb-8">Billing Dashboard</h1>
+
+                <nav id="navMenu">
+                    <ul class="space-y-2">
+
+                        <li>
+                            <a href="dashboard.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-home w-6"></i>
+                                <span class="ml-3">Dashboard</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="Client.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-users w-6"></i>
+                                <span class="ml-3">Clients</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="Quotation.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-file-invoice w-6"></i>
+                                <span class="ml-3">Quotation</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="Invoice.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-receipt w-6"></i>
+                                <span class="ml-3">Invoices</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="Payment.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-credit-card w-6"></i>
+                                <span class="ml-3">Payments</span>
+                            </a>
+                        </li>
+
+                        <!-- ACTIVE PAGE -->
+                        <li>
+                            <a href="Report.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg bg-blue-700 transition-colors">
+                                <i class="fas fa-chart-line w-6"></i>
+                                <span class="ml-3">Reports</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="Setting.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-cog w-6"></i>
+                                <span class="ml-3">Settings</span>
+                            </a>
+                        </li>
+
+                        <li class="pt-4 border-t border-blue-700">
+                            <a href="index.html"
+                                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-red-600 transition-colors">
+                                <i class="fas fa-sign-out-alt w-6"></i>
+                                <span class="ml-3">Logout</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+        <!-- ================= END SIDEBAR ================= -->
+
+        <!-- ================= MAIN CONTENT (UNCHANGED) ================= -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow px-6 py-4">
+                <h2 class="text-2xl font-semibold text-gray-800">Reports</h2>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-6 space-y-6">
+
+                <!-- Filters -->
+                <div class="bg-white p-4 rounded-xl shadow">
+                    <h2 class="text-lg font-semibold mb-4">Report Filters</h2>
+                    <div class="flex gap-3">
+                        <button id="revenueBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Revenue Report
+                        </button>
+                        <button id="pendingBtn"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                            Pending Invoices
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart -->
+                <div id="revenueChart" class="bg-white p-6 rounded-xl shadow">
+                    <h2 class="text-lg font-semibold mb-4">Monthly Revenue Trend</h2>
+                    <canvas id="revenueCanvas" class="w-full h-64"></canvas>
+                    <div id="revenueSummary" class="mt-4 text-sm text-gray-700"></div>
+                </div>
+
+                <!-- Billing Table -->
+                <div class="bg-white p-6 rounded-xl shadow">
+                    <h2 class="text-lg font-semibold mb-4">Detailed Billing Report</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border text-left">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="p-3 border">Client</th>
+                                    <th class="p-3 border">Invoice</th>
+                                    <th class="p-3 border">Billing Type</th>
+                                    <th class="p-3 border">Amount</th>
+                                    <th class="p-3 border">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="billingBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= JS (UNCHANGED) ================= -->
+    <script>
+        const API_BASE = "http://localhost:5000/api";
+        const revenueBtn = document.getElementById("revenueBtn");
+        const pendingBtn = document.getElementById("pendingBtn");
+        const revenueCanvas = document.getElementById("revenueCanvas");
+        const revenueSummary = document.getElementById("revenueSummary");
+        const billingBody = document.getElementById("billingBody");
+
+        const token = localStorage.getItem("token");
+        if (!token) alert("JWT token not found. Please login first.");
+
+        async function loadRevenueReport() {
+            const res = await fetch(`${API_BASE}/reports/revenue`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            const data = await res.json();
+
+            billingBody.innerHTML = '';
+            if (window.revenueChartInstance) window.revenueChartInstance.destroy();
+
+            const ctx = revenueCanvas.getContext('2d');
+            window.revenueChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.monthly.map(m => m.month.trim()),
+                    datasets: [{
+                        label: 'Paid Revenue',
+                        data: data.monthly.map(m => parseFloat(m.paid_revenue)),
+                        backgroundColor: 'rgba(75, 192, 192, 0.7)'
+                    }]
+                }
+            });
+
+            revenueSummary.innerHTML = `Total Collected: ₹${data.summary.total_collected}`;
+        }
+
+        async function loadPendingInvoices() {
+            const res = await fetch(`${API_BASE}/reports/invoices?status=Pending`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            const data = await res.json();
+
+            if (window.revenueChartInstance) {
+                window.revenueChartInstance.destroy();
+                revenueSummary.innerHTML = '';
+            }
+
+            billingBody.innerHTML = data.length
+                ? data.map(inv => `
+      <tr>
+        <td class="p-3 border">${inv.client_name}</td>
+        <td class="p-3 border">${inv.invoice_number}</td>
+        <td class="p-3 border">${inv.billing_type}</td>
+        <td class="p-3 border">₹${inv.total_amount}</td>
+        <td class="p-3 border">${inv.status}</td>
+      </tr>
+    `).join('')
+                : `<tr><td colspan="5" class="p-4 text-center">No pending invoices</td></tr>`;
+        }
+
+        revenueBtn.onclick = loadRevenueReport;
+        pendingBtn.onclick = loadPendingInvoices;
+        loadPendingInvoices();
+
+    </script>
+</body>
+
+</html>

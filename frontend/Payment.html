@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Entry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body class="bg-gray-100">
+  <div class="flex h-screen overflow-hidden">
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+      class="w-64 bg-gradient-to-b from-blue-900 to-blue-800 text-white flex-shrink-0 transition-all duration-300">
+      <div class="p-6">
+        <h1 class="text-2xl font-bold mb-8">Billing Dashboard</h1>
+        <nav id="navMenu">
+          <ul class="space-y-2">
+            <li><a href="dashboard.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors"><i
+                  class="fas fa-home w-6"></i><span class="ml-3">Dashboard</span></a></li>
+            <li><a href="Client.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors"><i
+                  class="fas fa-users w-6"></i><span class="ml-3">Clients</span></a></li>
+            <li><a href="Quotation.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors"><i
+                  class="fas fa-file-invoice w-6"></i><span class="ml-3">Quotation</span></a></li>
+            <li><a href="Invoice.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors"><i
+                  class="fas fa-receipt w-6"></i><span class="ml-3">Invoices</span></a></li>
+            <li><a href="Payment.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg bg-blue-700 transition-colors"><i
+                  class="fas fa-credit-card w-6"></i><span class="ml-3">Payments</span></a></li>
+            <li><a href="Report.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors"><i
+                  class="fas fa-chart-line w-6"></i><span class="ml-3">Reports</span></a></li>
+            <li><a href="Setting.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors"><i
+                  class="fas fa-cog w-6"></i><span class="ml-3">Settings</span></a></li>
+            <li class="pt-4 border-t border-blue-700"><a href="index.html"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-red-600 transition-colors"><i
+                  class="fas fa-sign-out-alt w-6"></i><span class="ml-3">Logout</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-6 overflow-y-auto">
+      <h2 class="text-2xl font-semibold mb-6">Payment Entry</h2>
+
+      <!-- INVOICE DETAILS -->
+      <div class="bg-white p-6 rounded-xl shadow mb-6">
+        <div class="grid grid-cols-2 gap-4">
+          <input id="clientName" placeholder="Client Name" class="p-2 border rounded" readonly />
+          <input id="invoiceNumber" placeholder="Enter Invoice Number" class="p-2 border rounded" />
+          <input id="invoiceData" placeholder="Invoice Date" class="p-2 border rounded" readonly />
+          <input id="dueDate" placeholder="Due Date" class="p-2 border rounded" readonly />
+        </div>
+      </div>
+
+      <!-- ITEMS -->
+      <div class="bg-white p-6 rounded-xl shadow mb-6">
+        <table class="w-full border">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="border p-2">Description</th>
+              <th class="border p-2">Qty</th>
+              <th class="border p-2">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="invoiceItemsBody">
+            <tr>
+              <td class="border p-2"><input class="w-full border p-1" /></td>
+              <td class="border p-2"><input class="w-full border p-1" /></td>
+              <td class="border p-2"><input class="amount w-full border p-1" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mt-4 text-right">
+          <p>Total: <b id="totalAmount">0.00</b></p>
+          <p>Paid: <b id="paidAmount" class="text-green-600">0.00</b></p>
+          <p>Remaining: <b id="remainingAmount" class="text-red-600">0.00</b></p>
+        </div>
+
+        <div class="mt-4 flex justify-end gap-4">
+          <input id="paidAmountInput" type="number" placeholder="Enter paid amount" class="border p-2 rounded w-48" />
+          <button id="submitPayment" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Submit</button>
+        </div>
+      </div>
+
+      <!-- PAYMENT HISTORY -->
+      <div class="bg-white p-6 rounded-xl shadow mb-6">
+        <h3 class="text-xl font-semibold mb-4">Payment History</h3>
+        <table class="w-full border text-sm">
+          <thead>
+            <tr class="bg-gray-100">
+              <th class="border p-2">Date</th>
+              <th class="border p-2">Invoice</th>
+              <th class="border p-2">Client</th>
+              <th class="border p-2">Method</th>
+              <th class="border p-2">Reference</th>
+              <th class="border p-2">Amount</th>
+              <th class="border p-2">Action</th>
+            </tr>
+          </thead>
+          <tbody id="paymentHistoryBody">
+            <tr>
+              <td colspan="7" class="text-center p-4 text-gray-500">No payments found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:5000/api";
+    let currentInvoiceId = null;
+
+    function disablePaymentEntry() {
+      const paidAmountInput = document.getElementById("paidAmountInput");
+      const submitButton = document.getElementById("submitPayment");
+      paidAmountInput.disabled = true;
+      submitButton.disabled = true;
+      paidAmountInput.value = "";
+      paidAmountInput.placeholder = "Fully Paid";
+    }
+
+    function enablePaymentEntry() {
+      const paidAmountInput = document.getElementById("paidAmountInput");
+      const submitButton = document.getElementById("submitPayment");
+      paidAmountInput.disabled = false;
+      submitButton.disabled = false;
+      paidAmountInput.placeholder = "Enter paid amount";
+    }
+
+    async function loadInvoice(invoiceNumber) {
+      if (!invoiceNumber.trim()) return; // ignore empty input
+      function getAuthToken() {
+        return localStorage.getItem('token');
+      }
+      try {
+        const res = await fetch(`${API_BASE}/invoices/by-number/${invoiceNumber}`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "Content-Type": "application/json"
+          }
+
+        });
+        if (!res.ok) throw new Error("Invoice not found");
+        const invoice = await res.json();
+        currentInvoiceId = invoice.id;
+
+        document.getElementById("clientName").value = invoice.client_name;
+        document.getElementById("invoiceNumber").value = invoice.invoice_number;
+        document.getElementById("invoiceData").value = invoice.invoice_date;
+        document.getElementById("dueDate").value = invoice.due_date;
+
+        const tbody = document.getElementById("invoiceItemsBody");
+        tbody.innerHTML = "";
+        let total = 0;
+        invoice.items.forEach(item => {
+          const amount = Number(item.amount) || 0;
+          total += amount;
+          tbody.innerHTML += `<tr><td class="border p-2">${item.description}</td><td class="border p-2 text-center">${item.hours}</td><td class="border p-2 text-right">${amount.toFixed(2)}</td></tr>`;
+        });
+
+        const totalAmount = Number(invoice.total_amount) || total;
+        const paidAmount = Number(invoice.paid_amount) || 0;
+        const balance = Number(invoice.balance_amount) || totalAmount - paidAmount;
+
+        document.getElementById("totalAmount").innerText = totalAmount.toFixed(2);
+        document.getElementById("paidAmount").innerText = paidAmount.toFixed(2);
+        document.getElementById("remainingAmount").innerText = balance.toFixed(2);
+
+        balance < 0.01 ? disablePaymentEntry() : enablePaymentEntry();
+        await loadPaymentHistory(invoice.invoice_number);
+      } catch (err) {
+        console.error(err.message);
+        alert("Invoice not found or API error"); // optional feedback
+        document.getElementById("clientName").value = "";
+        document.getElementById("invoiceData").value = "";
+        document.getElementById("dueDate").value = "";
+        document.getElementById("invoiceItemsBody").innerHTML = `<tr><td colspan="3" class="text-center p-2">No items</td></tr>`;
+        document.getElementById("totalAmount").innerText = "0.00";
+        document.getElementById("paidAmount").innerText = "0.00";
+        document.getElementById("remainingAmount").innerText = "0.00";
+        enablePaymentEntry();
+      }
+    }
+
+    async function loadPaymentHistory(invoiceNumber) {
+      const tbody = document.getElementById("paymentHistoryBody");
+      function getAuthToken() {
+        return localStorage.getItem('token');
+      }
+      try {
+        const res = await fetch(`${API_BASE}/payments?invoice_number=${invoiceNumber}`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "Content-Type": "application/json"
+          }
+        });
+        if (!res.ok) throw new Error("Failed to load payment history");
+        const payments = await res.json();
+        if (!payments.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-gray-500">No payments found</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = payments.map(p => `<tr>
+      <td class="border p-2">${p.payment_date}</td>
+      <td class="border p-2">${p.invoice_number}</td>
+      <td class="border p-2">${p.client_name}</td>
+      <td class="border p-2">${p.payment_method}</td>
+      <td class="border p-2">${p.reference_number || '-'}</td>
+      <td class="border p-2 text-right">${Number(p.amount).toFixed(2)}</td>
+      <td class="border p-2 text-center"><button onclick="deletePayment(${p.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-red-500">Error loading payment history</td></tr>`;
+      }
+    }
+
+    async function submitPayment() {
+      const amount = parseFloat(document.getElementById("paidAmountInput").value);
+      function getAuthToken() {
+        return localStorage.getItem('token');
+      }
+      if (!currentInvoiceId || !amount || amount <= 0) return;
+      await fetch(`${API_BASE}/payments`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${getAuthToken()}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ invoice_id: currentInvoiceId, amount, payment_date: new Date().toISOString(), payment_method: "Cash", reference_number: "" })
+      });
+      document.getElementById("paidAmountInput").value = "";
+      loadInvoice(document.getElementById("invoiceNumber").value);
+    }
+
+    async function deletePayment(id) {
+      if (!confirm("Delete payment?")) return;
+      await fetch(`${API_BASE}/payments/${id}`, { method: "DELETE" });
+      loadInvoice(document.getElementById("invoiceNumber").value);
+    }
+
+    document.getElementById("submitPayment").addEventListener("click", submitPayment);
+    document.getElementById("invoiceNumber").addEventListener("blur", () => loadInvoice(document.getElementById("invoiceNumber").value));
+    document.getElementById("invoiceNumber").addEventListener("keypress", (e) => { if (e.key === "Enter") loadInvoice(document.getElementById("invoiceNumber").value); });
+  </script>
+</body>
+
+</html>

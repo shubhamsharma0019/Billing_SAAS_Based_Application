@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>View Invoice</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <div class="bg-white shadow">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-800">Invoice Details</h1>
+
+            <button onclick="goBack()"
+                class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                <i class="fas fa-arrow-left mr-2"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <!-- Invoice Card -->
+    <div class="max-w-6xl mx-auto p-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div>
+                    <p class="text-gray-500">Invoice Number</p>
+                    <p id="invoiceNo" class="font-semibold text-lg">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Client</p>
+                    <p id="clientName" class="font-semibold text-lg">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Invoice Date</p>
+                    <p id="invoiceDate" class="font-semibold">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Due Date</p>
+                    <p id="dueDate" class="font-semibold">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Total Amount</p>
+                    <p id="totalAmount" class="font-semibold text-green-600">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Amount Paid</p>
+                    <p id="amountPaid" class="font-semibold text-blue-600">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Balance</p>
+                    <p id="balanceAmount" class="font-semibold text-red-600">---</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Status</p>
+                    <p id="status" class="font-semibold">---</p>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 flex gap-4">
+                <button onclick="editInvoice()"
+                    class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600">
+                    <i class="fas fa-edit mr-2"></i>Edit
+                </button>
+
+                <button onclick="printInvoice()"
+                    class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600">
+                    <i class="fas fa-print mr-2"></i>Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const invoiceId = localStorage.getItem('viewInvoiceId');
+
+        if (!invoiceId) {
+            alert('No invoice selected');
+            window.location.href = 'Invoice.html';
+        }
+
+        function getAuthToken() {
+            return localStorage.getItem('token');
+        }
+
+        async function fetchInvoice() {
+            try {
+                const res = await fetch(`http://localhost:5000/api/invoices/${invoiceId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${getAuthToken()}`
+                    }
+                });
+
+                const invoice = await res.json();
+
+                document.getElementById('invoiceNo').innerText = invoice.invoice_number;
+                document.getElementById('clientName').innerText =
+                    invoice.client_name || invoice.company_name || '---';
+
+                document.getElementById('invoiceDate').innerText =
+                    new Date(invoice.invoice_date).toLocaleDateString();
+
+                document.getElementById('dueDate').innerText =
+                    invoice.due_date ? new Date(invoice.due_date).toLocaleDateString() : '---';
+
+                document.getElementById('totalAmount').innerText =
+                    `₹ ${parseFloat(invoice.total_amount).toFixed(2)}`;
+
+                document.getElementById('amountPaid').innerText =
+                    `₹ ${parseFloat(invoice.amount_paid || 0).toFixed(2)}`;
+
+                document.getElementById('balanceAmount').innerText =
+                    `₹ ${parseFloat(invoice.balance || 0).toFixed(2)}`;
+
+                document.getElementById('status').innerText = invoice.status;
+
+            } catch (err) {
+                console.error(err);
+                alert('Failed to load invoice');
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'Invoice.html';
+        }
+
+        function editInvoice() {
+            localStorage.setItem('editInvoiceId', invoiceId);
+            window.location.href = 'EditInvoice.html';
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        fetchInvoice();
+    </script>
+
+</body>
+</html>

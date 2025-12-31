@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>View Quotation</title>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-semibold text-gray-800">Quotation Details</h1>
+            <button onclick="goBack()"
+                class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700">
+                ← Back
+            </button>
+        </div>
+
+        <!-- Quotation Info -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-lg font-semibold border-b pb-2 mb-4">Quotation Information</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <p><b>Quotation No:</b> <span id="quotationNo"></span></p>
+                <p><b>Status:</b> <span id="status"></span></p>
+                <p><b>Project:</b> <span id="projectName"></span></p>
+                <p><b>Date:</b> <span id="quotationDate"></span></p>
+                <p><b>Expiry:</b> <span id="expiryDate"></span></p>
+            </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-lg font-semibold border-b pb-2 mb-4">Client Details</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <p><b>Client Name:</b> <span id="clientName"></span></p>
+                <p><b>Company:</b> <span id="companyName"></span></p>
+                <p><b>Email:</b> <span id="email"></span></p>
+                <p><b>Phone:</b> <span id="phone"></span></p>
+                <p class="md:col-span-2"><b>Address:</b> <span id="address"></span></p>
+            </div>
+        </div>
+
+        <!-- Items -->
+        <div class="bg-white rounded-xl shadow p-6 mb-6">
+            <h2 class="text-lg font-semibold border-b pb-2 mb-4">Quotation Items</h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full border">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-2 border">#</th>
+                            <th class="p-2 border">Service</th>
+                            <th class="p-2 border">Description</th>
+                            <th class="p-2 border">Hours</th>
+                            <th class="p-2 border">Rate</th>
+                            <th class="p-2 border">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="text-lg font-semibold border-b pb-2 mb-4">Summary</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <p><b>Subtotal:</b> ₹<span id="subtotal"></span></p>
+                <p><b>Tax (%):</b> <span id="taxPercent"></span>%</p>
+                <p><b>Tax Amount:</b> ₹<span id="taxAmount"></span></p>
+                <p><b>Discount:</b> ₹<span id="discount"></span></p>
+                <p class="text-lg font-bold md:col-span-2">
+                    Total Amount: ₹<span id="totalAmount"></span>
+                </p>
+            </div>
+
+            <p class="mt-4 text-sm"><b>Notes:</b> <span id="notes"></span></p>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        const quotationId = new URLSearchParams(window.location.search).get('id');
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        async function loadQuotation() {
+            try {
+                const res = await fetch(`http://localhost:5000/api/quotations/${quotationId}`, {
+                    headers: {
+                        Authorization: `Bearer ${getToken()}`
+                    }
+                });
+
+                if (!res.ok) throw new Error('Failed to load quotation');
+
+                const data = await res.json();
+                const q = data.quotation;
+                const items = data.items;
+
+                // Quotation
+                quotationNo.textContent = q.quotation_number;
+                status.textContent = q.status;
+                projectName.textContent = q.project_name || '-';
+                quotationDate.textContent = new Date(q.quotation_date).toLocaleDateString();
+                expiryDate.textContent = q.expiry_date
+                    ? new Date(q.expiry_date).toLocaleDateString()
+                    : '-';
+
+                // Client
+                clientName.textContent = q.client_name || '-';
+                companyName.textContent = q.company_name || '-';
+                email.textContent = q.email || '-';
+                phone.textContent = q.phone || '-';
+                address.textContent = q.address || '-';
+
+                // Items
+                itemsBody.innerHTML = '';
+                items.forEach((item, index) => {
+                    itemsBody.innerHTML += `
+                        <tr>
+                            <td class="p-2 border">${index + 1}</td>
+                            <td class="p-2 border">${item.service_name}</td>
+                            <td class="p-2 border">${item.description || '-'}</td>
+                            <td class="p-2 border">${item.hours}</td>
+                            <td class="p-2 border">${item.rate}</td>
+                            <td class="p-2 border">${item.amount}</td>
+                        </tr>
+                    `;
+                });
+
+                // Totals
+                subtotal.textContent = q.subtotal;
+                taxPercent.textContent = q.tax_percent;
+                taxAmount.textContent = q.tax_amount;
+                discount.textContent = q.discount;
+                totalAmount.textContent = q.total_amount;
+                notes.textContent = q.notes || '-';
+
+            } catch (err) {
+                alert('Unable to load quotation details');
+                console.error(err);
+            }
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        loadQuotation();
+    </script>
+
+</body>
+</html>
